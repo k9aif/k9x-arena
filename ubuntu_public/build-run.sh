@@ -28,8 +28,8 @@ LAB_DIR="${HOME}/containers/volumes/k9x-arena/runtime"     # the lab's data (rea
 
 # One-off container that reads the lab DB read-only and writes the public DB.
 publish_tool() {
-  sudo mkdir -p "$PUBLIC_DIR"
-  sudo chown -R 1001:0 "$PUBLIC_DIR"
+  [ -d "$PUBLIC_DIR" ] || sudo mkdir -p "$PUBLIC_DIR"
+  [ -z "$(find "$PUBLIC_DIR" ! -uid 1001 -print -quit 2>/dev/null)" ] || sudo chown -R 1001:0 "$PUBLIC_DIR"
   sudo podman run --rm \
     -v "$LAB_DIR":/lab:ro \
     -v "$PUBLIC_DIR":/app/runtime \
@@ -48,8 +48,8 @@ case "$cmd" in
     ;;
 
   start)
-    sudo mkdir -p "$PUBLIC_DIR"
-    sudo chown -R 1001:0 "$PUBLIC_DIR"
+    [ -d "$PUBLIC_DIR" ] || sudo mkdir -p "$PUBLIC_DIR"
+    [ -z "$(find "$PUBLIC_DIR" ! -uid 1001 -print -quit 2>/dev/null)" ] || sudo chown -R 1001:0 "$PUBLIC_DIR"
     echo "Starting $CONTAINER on port $PORT (read-only) ..."
     sudo podman rm -f "$CONTAINER" 2>/dev/null || true
     # Deliberately no --env-file: the public site gets no Ollama host,

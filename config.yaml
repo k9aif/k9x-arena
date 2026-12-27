@@ -76,6 +76,10 @@ security:
     egress:
       checks:
         - PIIBoundaryCheck
+    check_config:
+      InputSizeCheck:                # a whole match (every model x task, with answers) travels to the report squad
+        max_keys: 20000
+        max_chars: 2000000
 
 evaluation:
   provider: k9
